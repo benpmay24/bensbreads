@@ -33,29 +33,37 @@
 
 <section class="portfolio-body py-5">
   <div class="container">
-    <div class="portfolio-content-layout">
-      <div class="portfolio-narrative">
-        <section class="portfolio-narrative-section">
-          <h2>Personal</h2>
-          <div class="portfolio-copy">{{ profile.personal|linebreaks }}</div>
-        </section>
-        <section class="portfolio-narrative-section">
-          {% if profile.education_photo %}<img class="portfolio-section-photo" src="{{ profile.education_photo.url }}" alt="Education photo for {{ profile.display_name }}">{% endif %}
-          <h2>Education</h2>
-          <div class="portfolio-copy">{{ profile.education|linebreaks }}</div>
-        </section>
-        <section class="portfolio-narrative-section">
-          {% if profile.experience_photo %}<img class="portfolio-section-photo" src="{{ profile.experience_photo.url }}" alt="Experience photo for {{ profile.display_name }}">{% endif %}
-          <h2>Experience</h2>
-          <div class="portfolio-copy">{{ profile.experience|linebreaks }}</div>
-        </section>
-      </div>
+    <div class="portfolio-intro-layout">
+      <section class="portfolio-personal">
+        <p class="portfolio-kicker">A little context</p>
+        <h2>Personal</h2>
+        <div class="portfolio-copy">{{ profile.personal|linebreaks }}</div>
+      </section>
       <aside class="portfolio-credentials">
-        <p class="portfolio-kicker">Credentials</p>
+        <p class="portfolio-kicker">What I bring to the table</p>
+        <h2>Credentials</h2>
         <ul>
           {% for credential in credentials %}<li>{{ credential }}</li>{% endfor %}
         </ul>
       </aside>
+    </div>
+    <div class="portfolio-wide-sections">
+      <section class="portfolio-narrative-section{% if profile.education_photo %} has-photo{% endif %}">
+        <div class="portfolio-section-text">
+          <p class="portfolio-kicker">Learning and foundation</p>
+          <h2>Education</h2>
+          <div class="portfolio-copy">{{ profile.education|linebreaks }}</div>
+        </div>
+        {% if profile.education_photo %}<img class="portfolio-section-photo" src="{{ profile.education_photo.url }}" alt="Education photo for {{ profile.display_name }}">{% endif %}
+      </section>
+      <section class="portfolio-narrative-section{% if profile.experience_photo %} has-photo{% endif %}">
+        <div class="portfolio-section-text">
+          <p class="portfolio-kicker">Work and practice</p>
+          <h2>Experience</h2>
+          <div class="portfolio-copy">{{ profile.experience|linebreaks }}</div>
+        </div>
+        {% if profile.experience_photo %}<img class="portfolio-section-photo" src="{{ profile.experience_photo.url }}" alt="Experience photo for {{ profile.display_name }}">{% endif %}
+      </section>
     </div>
     <div class="portfolio-order-band mt-5">
       <p>Want to taste the work?</p>
