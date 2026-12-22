@@ -14,7 +14,7 @@ admin.site.register(Recipe)
 @admin.register(PortfolioProfile)
 class PortfolioProfileAdmin(admin.ModelAdmin):
     fieldsets = (
-        ('Header and profile photo', {'fields': ('display_name', 'title', 'profile_picture', 'intro')}),
+        ('Header and profile photo', {'fields': ('display_name', 'title', 'hometown', 'undergraduate_degree', 'graduate_degree', 'profile_picture', 'intro')}),
         ('Personal, education, and experience', {'fields': ('personal', 'education', 'education_photo', 'experience', 'experience_photo')}),
         ('Credentials', {'fields': ('credentials',)}),
         ('Last updated', {'fields': ('updated_at',), 'classes': ('collapse',)}),

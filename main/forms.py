@@ -45,7 +45,8 @@ class PortfolioProfileForm(forms.ModelForm):
     class Meta:
         model = PortfolioProfile
         fields = [
-            'display_name', 'title', 'intro', 'personal', 'education', 'experience',
+            'display_name', 'title', 'hometown', 'undergraduate_degree', 'graduate_degree',
+            'intro', 'personal', 'education', 'experience',
             'credentials', 'profile_picture', 'education_photo', 'experience_photo',
         ]
         widgets = {

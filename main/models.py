@@ -86,6 +86,9 @@ class PortfolioProfile(models.Model):
     """The single public-facing founder portfolio profile."""
     display_name = models.CharField(max_length=100, default="Ben May")
     title = models.CharField(max_length=160, default="Portfolio")
+    hometown = models.CharField(max_length=120, default="Collierville, TN")
+    undergraduate_degree = models.CharField(max_length=220, default="Bachelor of Mechanical Engineering, Auburn University")
+    graduate_degree = models.CharField(max_length=220, default="Master of Business Administration, Harvard Business School")
     intro = models.TextField(default="Small-batch bread, made with patience and shared with joy.")
     personal = models.TextField(default="Ben's Breads began with a love of slow fermentation and the simple magic of a warm loaf.")
     education = models.TextField(default="Learning by doing, refining technique through every bake and every shared loaf.")
