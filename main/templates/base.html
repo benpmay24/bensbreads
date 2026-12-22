@@ -59,6 +59,7 @@
           <li class="nav-item"><a class="nav-link" href="{% main_url 'home' %}">Ben's Breads <i class="fas fa-arrow-up-right-from-square fa-xs"></i></a></li>
           {% else %}
           <li class="nav-item"><a class="nav-link" href="{% main_url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% main_url 'portfolio' %}">My Story</a></li>
           <li class="nav-item"><a class="nav-link" href="{% main_url 'recipes' %}">Recipes</a></li>
           <li class="nav-item"><a class="nav-link" href="{% main_url 'order_menu' %}">Order</a></li>
           {% endif %}
@@ -68,6 +69,7 @@
           {% if SITE_ROLE == 'main' %}
             {% if user.is_staff or user.is_superuser %}
               <li class="nav-item"><a class="nav-link" href="{% main_url 'manage_orders' %}">Manage Orders</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% main_url 'edit_portfolio' %}">Edit Portfolio</a></li>
             {% endif %}
           {% endif %}
           {% if user.is_superuser %}

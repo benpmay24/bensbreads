@@ -1,5 +1,5 @@
 from django import forms
-from .models import Recipe, Ingredient, Instruction
+from .models import Recipe, Ingredient, Instruction, PortfolioProfile
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
@@ -38,4 +38,16 @@ class InstructionForm(forms.ModelForm):
                 'placeholder': 'Describe this step...',
                 'aria-label': 'Step instructions',
             }),
+        }
+
+
+class PortfolioProfileForm(forms.ModelForm):
+    class Meta:
+        model = PortfolioProfile
+        fields = ['display_name', 'title', 'intro', 'story', 'credentials', 'profile_picture']
+        widgets = {
+            'intro': forms.Textarea(attrs={'rows': 3}),
+            'story': forms.Textarea(attrs={'rows': 8}),
+            'credentials': forms.Textarea(attrs={'rows': 6}),
+            'profile_picture': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
         }

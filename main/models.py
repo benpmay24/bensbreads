@@ -26,6 +26,10 @@ def blog_image_upload_path(instance, filename):
     new_filename = f"blog_{timezone.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.{ext}"
     return os.path.join('blog_images', new_filename)
 
+def portfolio_profile_pic_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower() or '.jpg'
+    return os.path.join('portfolio', f'profile_{uuid.uuid4().hex}{ext}')
+
 # Referenced by migration 0017; keep even though the Review model is gone.
 def review_image_upload_path(instance, filename):
     # Get the file extension
@@ -72,6 +76,27 @@ class BlogPost(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class PortfolioProfile(models.Model):
+    """The single public-facing founder portfolio profile."""
+    display_name = models.CharField(max_length=100, default="Ben")
+    title = models.CharField(max_length=160, default="Founder & Baker")
+    intro = models.TextField(default="Small-batch bread, made with patience and shared with joy.")
+    story = models.TextField(default="Ben's Breads began with a love of slow fermentation and the simple magic of a warm loaf.")
+    credentials = models.TextField(
+        default="Small-batch artisan bread\nNaturally leavened doughs\nSeasonal bakes and custom orders",
+        help_text="Enter one credential or specialty per line.",
+    )
+    profile_picture = models.ImageField(upload_to=portfolio_profile_pic_upload_path, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Portfolio profile"
+        verbose_name_plural = "Portfolio profile"
+
+    def __str__(self):
+        return f"{self.display_name}'s portfolio"
 
 class Recipe(models.Model):
     title = models.CharField(max_length=200)

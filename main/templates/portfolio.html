@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.display_name }} | Ben's Breads{% endblock %}
+
+{% block content %}
+<section class="portfolio-hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <p class="portfolio-kicker">The person behind the loaf</p>
+        <h1>{{ profile.display_name }}<span class="portfolio-period">.</span></h1>
+        <p class="portfolio-title">{{ profile.title }}</p>
+        <p class="portfolio-intro">{{ profile.intro }}</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{% url 'order_menu' %}" class="btn btn-dark btn-lg">See my work &amp; order</a>
+          {% if user.is_staff or user.is_superuser %}<a href="{% url 'edit_portfolio' %}" class="btn btn-outline-dark btn-lg">Edit portfolio</a>{% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        {% if profile.profile_picture %}
+          <img class="portfolio-portrait" src="{{ profile.profile_picture.url }}" alt="Portrait of {{ profile.display_name }}">
+        {% else %}
+          <div class="portfolio-portrait portfolio-portrait-placeholder" aria-label="Profile photo placeholder"><i class="fas fa-user"></i></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="portfolio-body py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <p class="portfolio-kicker">A little context</p>
+        <h2>Built one loaf at a time.</h2>
+        <div class="portfolio-copy">{{ profile.story|linebreaks }}</div>
+      </div>
+      <div class="col-lg-5">
+        <div class="portfolio-credentials">
+          <p class="portfolio-kicker">What I bring to the table</p>
+          <h2>Credentials &amp; specialties</h2>
+          <ul>
+            {% for credential in credentials %}<li>{{ credential }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-order-band mt-5">
+      <div><p class="portfolio-kicker mb-2">Taste the portfolio</p><h2>Good bread should be experienced warm.</h2></div>
+      <a href="{% url 'order_menu' %}" class="btn btn-primary btn-lg">Visit the order page</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

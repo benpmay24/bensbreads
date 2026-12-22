@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.contrib.auth import views as auth_views
 from django.conf import settings
-from .models import Recipe, Ingredient, Instruction
+from .models import Recipe, Ingredient, Instruction, PortfolioProfile
 from orders.models import Product
-from .forms import RecipeForm, CustomUserCreationForm, IngredientForm, InstructionForm
+from .forms import RecipeForm, CustomUserCreationForm, IngredientForm, InstructionForm, PortfolioProfileForm
 from django.db import transaction
 from django.http import HttpResponse
 from django.forms import inlineformset_factory
@@ -71,6 +71,26 @@ def home(request):
         'featured_recipes': featured_recipes,
         'order_preview': order_preview,
     })
+
+
+def portfolio(request):
+    profile, _ = PortfolioProfile.objects.get_or_create(pk=1)
+    credentials = [line.strip() for line in profile.credentials.splitlines() if line.strip()]
+    return render(request, 'portfolio.html', {'profile': profile, 'credentials': credentials})
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def edit_portfolio(request):
+    profile, _ = PortfolioProfile.objects.get_or_create(pk=1)
+    if request.method == 'POST':
+        form = PortfolioProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            return redirect('portfolio')
+    else:
+        form = PortfolioProfileForm(instance=profile)
+    return render(request, 'portfolio_edit.html', {'form': form, 'profile': profile})
 
 
 def signup(request):

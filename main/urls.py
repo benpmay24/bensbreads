@@ -18,6 +18,8 @@ class OtherSiteRedirectView(RedirectView):
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('portfolio/', views.portfolio, name='portfolio'),
+    path('portfolio/edit/', views.edit_portfolio, name='edit_portfolio'),
     path('manage-users/', views.manage_users, name='manage_users'),
     path('login/', views.LoginView.as_view(), name='login'),
     path('logout/', views.LogoutView.as_view(next_page='home'), name='logout'),

@@ -5,10 +5,26 @@ from .models import (
     BlogPost, Recipe, Comment, RamseyProfile, VaccineRecord,
     BoardingExperience, DietEntry, VaccineDocument, DietDocument, BoardingDocument,
     StarholdResult,
+    PortfolioProfile,
 )
 
 admin.site.register(BlogPost)
 admin.site.register(Recipe)
+
+@admin.register(PortfolioProfile)
+class PortfolioProfileAdmin(admin.ModelAdmin):
+    fieldsets = (
+        ('Profile', {'fields': ('display_name', 'title', 'profile_picture', 'intro')}),
+        ('Story and credentials', {'fields': ('story', 'credentials')}),
+        ('Last updated', {'fields': ('updated_at',), 'classes': ('collapse',)}),
+    )
+    readonly_fields = ['updated_at']
+
+    def has_add_permission(self, request):
+        return not PortfolioProfile.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):

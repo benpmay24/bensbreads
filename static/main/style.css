@@ -89,6 +89,28 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.9rem;
 }
 
+/* ===== Founder portfolio ===== */
+.portfolio-hero { background: #f2e6d4; }
+.portfolio-hero h1 { font-size: clamp(3.4rem, 8vw, 6.8rem); line-height: .92; letter-spacing: -.045em; }
+.portfolio-period { color: var(--color-primary); }
+.portfolio-kicker { color: var(--color-primary-dark); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.portfolio-title { color: var(--color-text-muted); font-size: 1.25rem; font-weight: 600; }
+.portfolio-intro { max-width: 34rem; font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.2; }
+.portfolio-portrait { width: min(100%, 350px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 48% 48% 12px 12px; box-shadow: 20px 20px 0 rgba(184, 134, 11, .22); }
+.portfolio-portrait-placeholder { display: inline-flex; align-items: center; justify-content: center; background: #dfc5a2; color: #fff; font-size: 5rem; }
+.portfolio-body { background: #fffaf4; }
+.portfolio-body h2, .portfolio-order-band h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; }
+.portfolio-copy { color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.8; }
+.portfolio-credentials { border-left: 2px solid var(--color-primary-light); padding-left: 2rem; }
+.portfolio-credentials ul { list-style: none; padding: 0; margin-top: 2rem; }
+.portfolio-credentials li { border-bottom: 1px solid var(--color-border); padding: 1rem 0; font-weight: 600; }
+.portfolio-credentials li::before { content: '✦'; color: var(--color-primary); margin-right: .75rem; }
+.portfolio-order-band { background: #2c2520; color: #fff; padding: 2.5rem; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.portfolio-order-band h2 { color: #fff; margin: 0; max-width: 36rem; }
+.portfolio-editor-form input, .portfolio-editor-form textarea { display: block; width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: .75rem 1rem; background: #fff; }
+.portfolio-editor-form input[type="file"] { padding: .55rem; }
+@media (max-width: 700px) { .portfolio-order-band { align-items: flex-start; flex-direction: column; } .portfolio-credentials { padding-left: 1rem; } }
+
 /* ===== Cards ===== */
 .card {
   transition: all var(--transition);

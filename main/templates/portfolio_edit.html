@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Portfolio | Ben's Breads{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 860px;">
+    <div class="mb-4"><p class="portfolio-kicker">Staff editor</p><h1>Edit your portfolio</h1><p class="text-muted">Update your story, credentials, and profile picture. Changes appear immediately on the public page.</p></div>
+    <form method="post" enctype="multipart/form-data" class="card p-4 p-md-5 portfolio-editor-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="mb-4">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="d-flex gap-3"><button type="submit" class="btn btn-dark btn-lg">Save portfolio</button><a href="{% url 'portfolio' %}" class="btn btn-outline-secondary btn-lg">Cancel</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}
