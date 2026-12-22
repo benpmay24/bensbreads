@@ -9,9 +9,6 @@
   <div class="position-absolute top-0 start-0 w-100 h-100" style="background-color: rgba(0, 0, 0, 0.5); z-index: 0;"></div>
 
   <div class="container position-relative z-1 text-center">
-    <span class="badge rounded-pill mb-3 px-3 py-2" style="background-color: #FFD580; color: #3b2a14; font-size: 0.95rem;">
-      <i class="fas fa-bread-slice me-1"></i>Now taking orders
-    </span>
     <h1 class="hero-title mb-4 text-light" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.6); font-size: 3rem;">
       Welcome to <span style="color: #FFD580;">Ben's Breads!</span>
     </h1>
@@ -19,62 +16,34 @@
       <a href="{% url 'order_menu' %}" class="btn btn-lg" style="background-color: #FFD580; color: #3b2a14; font-weight: 600;">
         <i class="fas fa-shopping-basket me-2"></i>Place an Order
       </a>
-      <a href="{% url 'recipes' %}" class="btn btn-lg btn-outline-light">Browse Recipes</a>
     </div>
   </div>
 </section>
 
-<section class="py-5 text-center" style="background-color: #fbf6ee;">
+<section class="home-feature-cards py-5">
   <div class="container">
-    <h2 class="section-title mb-4" style="font-size: 2rem; font-weight: 600;">Order Fresh Bread</h2>
-
-    {% if order_preview %}
-      <div class="shop-grid text-start mb-4">
-        {% for product in order_preview %}
-          <a href="{% url 'order_product' product.pk %}" class="shop-card">
-            <div class="shop-card-media">
-              {% with cover=product.cover_image %}
-                {% if cover %}
-                  <img src="{{ cover.image.url }}" alt="{{ product.name }}" loading="lazy">
-                {% else %}
-                  <div class="shop-card-placeholder"><i class="fas fa-bread-slice"></i></div>
-                {% endif %}
-              {% endwith %}
-            </div>
-            <div class="shop-card-body">
-              <h3 class="shop-card-title">{{ product.name }}</h3>
-              <p class="shop-card-text">{{ product.description|truncatewords:15 }}</p>
-            </div>
-          </a>
-        {% endfor %}
+    <div class="row g-4">
+      <div class="col-md-4">
+        <a href="{% url 'portfolio' %}" class="home-feature-card">
+          <div class="home-feature-icon"><i class="fas fa-user"></i></div>
+          <div><p class="portfolio-kicker mb-2">Get to know me</p><h2>About Me</h2><p>Meet Ben May and explore the story, education, experience, and credentials behind the work.</p></div>
+          <span class="home-feature-link">Read more</span>
+        </a>
       </div>
-    {% endif %}
-
-    <a href="{% url 'order_menu' %}" class="btn btn-lg btn-dark">
-      See the Full Menu &amp; Order <i class="fas fa-arrow-right ms-2"></i>
-    </a>
-  </div>
-</section>
-
-<section class="py-5 text-center">
-  <div class="container">
-    <h2 class="section-title mb-4" style="font-size: 2rem; font-weight: 600;">Featured Recipes</h2>
-    <div class="row">
-      {% for recipe in featured_recipes %}
-        <div class="col-md-6 col-lg-4 mb-4">
-          <a href="{% url 'recipe_detail' recipe.pk %}" class="card h-100 text-decoration-none">
-            {% if recipe.image %}
-              <img src="{{ recipe.image.url }}" class="card-img-top" alt="{{ recipe.title }}" style="object-fit: cover; height: 200px;">
-            {% endif %}
-            <div class="card-body">
-              <h5 class="card-title" style="font-size: 1.2rem; font-weight: 600;">{{ recipe.title }}</h5>
-              <p class="card-text" style="font-size: 1rem;">{{ recipe.description|truncatewords:15 }}</p>
-            </div>
-          </a>
-        </div>
-      {% empty %}
-        <p>No featured recipes yet.</p>
-      {% endfor %}
+      <div class="col-md-4">
+        <a href="{% url 'best_in_bread' %}" class="home-feature-card">
+          <div class="home-feature-icon"><i class="fas fa-trophy"></i></div>
+          <div><p class="portfolio-kicker mb-2">A baker's directory</p><h2>Best in Bread</h2><p>View bakeries certified to be great.</p></div>
+          <span class="home-feature-link">Explore the list</span>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'order_menu' %}" class="home-feature-card home-feature-card-accent">
+          <div class="home-feature-icon"><i class="fas fa-bread-slice"></i></div>
+          <div><p class="portfolio-kicker mb-2">Taste the work</p><h2>Order</h2><p>See what's available and place an order for fresh bread made in small batches.</p></div>
+          <span class="home-feature-link">View the menu</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

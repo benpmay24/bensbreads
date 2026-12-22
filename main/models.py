@@ -109,6 +109,50 @@ class PortfolioProfile(models.Model):
     def __str__(self):
         return f"{self.display_name}'s portfolio"
 
+
+class Bakery(models.Model):
+    """A bakery recognized in Ben's Best in Bread directory."""
+    CHALLENGER = 'challenger'
+    MASTER = 'master'
+    CHAMPION = 'champion'
+    TIER_CHOICES = [
+        (CHALLENGER, 'Challenger'),
+        (MASTER, 'Master'),
+        (CHAMPION, 'Champion'),
+    ]
+
+    name = models.CharField(max_length=180)
+    tier = models.CharField(max_length=20, choices=TIER_CHOICES, default=CHALLENGER)
+    address = models.CharField(max_length=220, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    metropolitan_area = models.CharField(max_length=120, blank=True)
+    state = models.CharField(max_length=100, blank=True)
+    postal_code = models.CharField(max_length=20, blank=True)
+    country = models.CharField(max_length=100, default='United States', blank=True)
+    website = models.URLField(blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    directory_source = models.CharField(max_length=40, blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-tier', 'name']
+
+    @property
+    def tier_icon(self):
+        return {
+            self.CHALLENGER: '⚡',
+            self.MASTER: '✦',
+            self.CHAMPION: '♛',
+        }.get(self.tier, '•')
+
+    @property
+    def tier_badge(self):
+        return f'main/badges/{self.tier}.png'
+
+    def __str__(self):
+        return f'{self.name} ({self.get_tier_display()})'
+
 class Recipe(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()  # Replaces original ingredients+instructions

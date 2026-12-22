@@ -4,14 +4,20 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.contrib.auth import views as auth_views
 from django.conf import settings
-from .models import Recipe, Ingredient, Instruction, PortfolioProfile
-from orders.models import Product
-from .forms import RecipeForm, CustomUserCreationForm, IngredientForm, InstructionForm, PortfolioProfileForm
+from .models import Recipe, Ingredient, Instruction, PortfolioProfile, Bakery
+from .forms import RecipeForm, CustomUserCreationForm, IngredientForm, InstructionForm, PortfolioProfileForm, BakeryForm
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from django.db.models import Case, When, Value, IntegerField
 from django.forms import inlineformset_factory
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from urllib.parse import urlparse
+from urllib.parse import urlencode as query_urlencode
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+import ssl
+import certifi
+import json
 import logging
 
 logger = logging.getLogger(__name__)
@@ -63,14 +69,7 @@ def staff_or_superuser(user):
 
 
 def home(request):
-    # Get all recipes that are marked as featured
-    featured_recipes = Recipe.objects.filter(featured=True)
-    # A short preview of what's currently orderable, to point visitors at the order page.
-    order_preview = Product.objects.filter(is_available=True).prefetch_related('images')[:3]
-    return render(request, 'index.html', {
-        'featured_recipes': featured_recipes,
-        'order_preview': order_preview,
-    })
+    return render(request, 'index.html')
 
 
 def portfolio(request):
@@ -91,6 +90,106 @@ def edit_portfolio(request):
     else:
         form = PortfolioProfileForm(instance=profile)
     return render(request, 'portfolio_edit.html', {'form': form, 'profile': profile})
+
+
+def ordered_bakeries():
+    return Bakery.objects.annotate(
+        tier_rank=Case(
+            When(tier=Bakery.CHAMPION, then=Value(3)),
+            When(tier=Bakery.MASTER, then=Value(2)),
+            When(tier=Bakery.CHALLENGER, then=Value(1)),
+            default=Value(0),
+            output_field=IntegerField(),
+        )
+    ).order_by('-tier_rank', 'name')
+
+
+def best_in_bread(request):
+    bakeries = ordered_bakeries()
+    cities = Bakery.objects.exclude(city='').values_list('city', flat=True).distinct().order_by('city')
+    return render(request, 'best_in_bread.html', {'bakeries': bakeries, 'cities': cities})
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def manage_bakeries(request):
+    return render(request, 'best_in_bread_manage.html', {'bakeries': ordered_bakeries()})
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def _bakery_form_view(request, bakery=None):
+    if request.method == 'POST':
+        form = BakeryForm(request.POST, instance=bakery)
+        if form.is_valid():
+            bakery = form.save(commit=False)
+            if request.POST.get('directory_source'):
+                bakery.directory_source = request.POST['directory_source'][:40]
+            bakery.save()
+            return redirect('best_in_bread')
+    else:
+        form = BakeryForm(instance=bakery)
+    return render(request, 'best_in_bread_edit.html', {'form': form, 'bakery': bakery})
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def add_bakery(request):
+    return _bakery_form_view(request)
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def edit_bakery(request, pk):
+    return _bakery_form_view(request, get_object_or_404(Bakery, pk=pk))
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def delete_bakery(request, pk):
+    bakery = get_object_or_404(Bakery, pk=pk)
+    if request.method == 'POST':
+        bakery.delete()
+    return redirect('manage_bakeries')
+
+
+@login_required
+@user_passes_test(staff_or_superuser)
+def directory_search(request):
+    query = request.GET.get('q', '').strip()
+    if not query:
+        return JsonResponse({'results': []})
+    try:
+        params = query_urlencode({'q': query, 'format': 'jsonv2', 'addressdetails': 1, 'extratags': 1, 'limit': 5})
+        req = Request(
+            f'https://nominatim.openstreetmap.org/search?{params}',
+            headers={'User-Agent': "Ben's Breads Best in Bread directory"},
+        )
+        ssl_context = ssl.create_default_context(cafile=certifi.where())
+        with urlopen(req, timeout=8, context=ssl_context) as response:
+            data = json.loads(response.read().decode('utf-8'))
+    except (URLError, TimeoutError, ValueError, OSError) as exc:
+        logger.warning('Best in Bread directory lookup failed: %s', exc)
+        return JsonResponse({'error': 'Directory search is unavailable right now.'}, status=502)
+
+    results = []
+    for place in data:
+        address = place.get('address', {})
+        extratags = place.get('extratags', {})
+        results.append({
+            'name': place.get('name') or place.get('display_name', '').split(',')[0],
+            'display_name': place.get('display_name', ''),
+            'address': ' '.join(filter(None, [address.get('house_number'), address.get('road')])),
+            'city': address.get('city') or address.get('town') or address.get('village') or address.get('municipality', ''),
+            'metropolitan_area': address.get('city') or address.get('town') or address.get('municipality', ''),
+            'state': address.get('state', ''),
+            'postal_code': address.get('postcode', ''),
+            'country': address.get('country', ''),
+            'website': extratags.get('website') or extratags.get('contact:website', ''),
+            'phone': extratags.get('phone') or extratags.get('contact:phone', ''),
+            'source': 'OpenStreetMap Nominatim',
+        })
+    return JsonResponse({'results': results})
 
 
 def signup(request):

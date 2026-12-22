@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Best in Bread | Ben's Breads{% endblock %}
+
+{% block content %}
+<section class="bib-hero">
+  <div class="container py-5">
+    <p class="portfolio-kicker">A baker's directory</p>
+    <h1>Best in Bread</h1>
+    <p>Bakeries certified for exceptional freshness and quality</p>
+    <div class="bib-designation-guide">
+      <div class="bib-guide-row"><span class="bib-guide-label"><span class="bib-tier-image bib-tier-image-guide badge-challenger" role="img" aria-label="Challenger badge"></span><strong>Challenger</strong></span><span>Exceptional and memorable</span></div>
+      <div class="bib-guide-row"><span class="bib-guide-label"><span class="bib-tier-image bib-tier-image-guide badge-master" role="img" aria-label="Master badge"></span><strong>Master</strong></span><span>One of the best in its metropolitan area.</span></div>
+      <div class="bib-guide-row"><span class="bib-guide-label"><span class="bib-tier-image bib-tier-image-guide badge-champion" role="img" aria-label="Champion badge"></span><strong>Champion</strong></span><span>One of the best in the country or the world.</span></div>
+    </div>
+    {% if user.is_staff or user.is_superuser %}<a href="{% url 'manage_bakeries' %}" class="btn btn-dark">Manage bakeries</a>{% endif %}
+  </div>
+</section>
+<section class="py-5 bib-page">
+  <div class="container">
+    {% if bakeries %}
+      <div class="bib-filters" aria-label="Filter bakeries">
+        <div class="bib-filter-search"><i class="fas fa-search" aria-hidden="true"></i><input id="bib-search" type="search" placeholder="Search bakery names" aria-label="Search bakery names"></div>
+        <div class="bib-filter-control" id="bib-city-control">
+          <div class="bib-filter-input"><i class="fas fa-location-dot" aria-hidden="true"></i><div class="bib-filter-chips" id="bib-city-chips"></div><input id="bib-city-search" type="search" placeholder="Add a city" aria-label="Search cities to filter by"></div>
+          <div class="bib-suggestion-menu" id="bib-city-suggestions" hidden></div>
+        </div>
+        <div class="bib-filter-control" id="bib-tier-control">
+          <button class="bib-filter-select" id="bib-tier-toggle" type="button" aria-expanded="false">Any designation <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="bib-choice-menu" id="bib-tier-menu" hidden>
+            <label><input type="checkbox" value="challenger"> Challenger</label>
+            <label><input type="checkbox" value="master"> Master</label>
+            <label><input type="checkbox" value="champion"> Champion</label>
+          </div>
+        </div>
+        <span id="bib-count" class="bib-count">{{ bakeries|length }} {% if bakeries|length == 1 %}bakery{% else %}bakeries{% endif %}</span>
+      </div>
+      <div class="bib-table-wrap">
+      <table class="bib-table" id="bib-list">
+        <thead><tr><th scope="col">Name</th><th scope="col">City</th><th scope="col">Metropolitan Area</th><th scope="col">Designation</th></tr></thead>
+        <tbody>
+        {% for bakery in bakeries %}
+          <tr class="bib-list-item" data-name="{{ bakery.name|lower }}" data-location="{{ bakery.city|lower }} {{ bakery.metropolitan_area|lower }}" data-city="{{ bakery.city|lower }}" data-tier="{{ bakery.tier }}" tabindex="0" aria-expanded="false">
+            <td class="bib-table-name">{{ bakery.name }}</td>
+            <td>{{ bakery.city|default:'—' }}</td>
+            <td>{{ bakery.metropolitan_area|default:'—' }}</td>
+            <td><span class="bib-designation"><span class="bib-tier-image badge-{{ bakery.tier }}" role="img" aria-label="{{ bakery.get_tier_display }} designation"></span>{{ bakery.get_tier_display }}</span></td>
+          </tr>
+          <tr class="bib-detail-row" hidden><td colspan="4"><article class="bib-card">
+            <h2 class="bib-detail-title"><span>{{ bakery.name }}</span><span class="bib-tier-image badge-{{ bakery.tier }}" role="img" aria-label="{{ bakery.get_tier_display }} designation"></span></h2>
+            {% if bakery.city or bakery.state %}<p class="bib-location"><i class="fas fa-location-dot me-2"></i>{{ bakery.city }}{% if bakery.city and bakery.state %}, {% endif %}{{ bakery.state }}</p>{% endif %}
+            {% if bakery.metropolitan_area %}<p class="bib-address"><strong>Metro area:</strong> {{ bakery.metropolitan_area }}</p>{% endif %}
+            {% if bakery.address %}<p class="bib-address">{{ bakery.address }}{% if bakery.postal_code %}, {{ bakery.postal_code }}{% endif %}{% if bakery.country and bakery.country != 'United States' %}<br>{{ bakery.country }}{% endif %}</p>{% endif %}
+            <div class="bib-links">{% if bakery.website %}<a href="{{ bakery.website }}" target="_blank" rel="noopener">Visit website</a>{% endif %}{% if bakery.phone %}<span>{{ bakery.phone }}</span>{% endif %}</div>
+          </article></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="bib-no-results" id="bib-no-results" hidden>No bakeries match those filters.</p>
+    {% else %}
+      <div class="bib-empty"><span class="bib-empty-icon">♛</span><h2>The list is still rising.</h2><p>Recognized bakeries will appear here as they earn their place in the directory.</p>{% if user.is_staff or user.is_superuser %}<a href="{% url 'add_bakery' %}" class="btn btn-dark mt-2">Add the first bakery</a>{% endif %}</div>
+    {% endif %}
+  </div>
+</section>
+{% if bakeries %}
+<script>
+(() => {
+  const items = Array.from(document.querySelectorAll('.bib-list-item'));
+  const search = document.getElementById('bib-search');
+  const citySearch = document.getElementById('bib-city-search');
+  const citySuggestions = document.getElementById('bib-city-suggestions');
+  const cityChips = document.getElementById('bib-city-chips');
+  const tierToggle = document.getElementById('bib-tier-toggle');
+  const tierMenu = document.getElementById('bib-tier-menu');
+  const cityValues = [{% for city in cities %}{ value: '{{ city|lower|escapejs }}', label: '{{ city|escapejs }}' }{% if not forloop.last %},{% endif %}{% endfor %}];
+  const selectedCities = new Set();
+  const count = document.getElementById('bib-count');
+  const empty = document.getElementById('bib-no-results');
+  function applyFilters() {
+    const query = search.value.trim().toLowerCase();
+    const selectedTiers = Array.from(tierMenu.querySelectorAll('input:checked')).map(input => input.value);
+    let visible = 0;
+    items.forEach(item => {
+      const matches = (!query || item.dataset.name.includes(query)) && (!selectedCities.size || selectedCities.has(item.dataset.city)) && (!selectedTiers.length || selectedTiers.includes(item.dataset.tier));
+      item.hidden = !matches;
+      item.nextElementSibling.hidden = !matches || item.getAttribute('aria-expanded') !== 'true';
+      if (matches) visible++;
+    });
+    count.textContent = `${visible} ${visible === 1 ? 'bakery' : 'bakeries'}`;
+    empty.hidden = visible > 0;
+  }
+  search.addEventListener('input', applyFilters);
+  function renderCitySuggestions() {
+    const query = citySearch.value.trim().toLowerCase();
+    citySuggestions.replaceChildren();
+    const matches = cityValues.filter(city => !selectedCities.has(city.value) && (!query || city.label.toLowerCase().includes(query)));
+    matches.forEach(city => { const option = document.createElement('button'); option.type = 'button'; option.className = 'bib-suggestion'; option.textContent = city.label; option.addEventListener('click', () => { selectedCities.add(city.value); citySearch.value = ''; renderCityChips(); renderCitySuggestions(); applyFilters(); citySearch.focus(); }); citySuggestions.appendChild(option); });
+    citySuggestions.hidden = matches.length === 0;
+  }
+  function renderCityChips() {
+    cityChips.replaceChildren();
+    selectedCities.forEach(value => { const city = cityValues.find(option => option.value === value); if (!city) return; const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'bib-filter-chip'; chip.innerHTML = `<span>${city.label}</span><i class="fas fa-times" aria-hidden="true"></i>`; chip.setAttribute('aria-label', `Remove ${city.label} filter`); chip.addEventListener('click', () => { selectedCities.delete(value); renderCityChips(); renderCitySuggestions(); applyFilters(); }); cityChips.appendChild(chip); });
+  }
+  citySearch.addEventListener('focus', renderCitySuggestions);
+  citySearch.addEventListener('input', renderCitySuggestions);
+  tierToggle.addEventListener('click', () => { const isOpen = tierToggle.getAttribute('aria-expanded') === 'true'; tierToggle.setAttribute('aria-expanded', String(!isOpen)); tierMenu.hidden = isOpen; });
+  tierMenu.addEventListener('change', () => { const labels = Array.from(tierMenu.querySelectorAll('input:checked')).map(input => input.parentElement.textContent.trim()); tierToggle.firstChild.textContent = labels.length ? labels.join(', ') : 'Any designation'; applyFilters(); });
+  document.addEventListener('click', event => { if (!document.getElementById('bib-city-control').contains(event.target)) citySuggestions.hidden = true; if (!document.getElementById('bib-tier-control').contains(event.target)) { tierMenu.hidden = true; tierToggle.setAttribute('aria-expanded', 'false'); } });
+  items.forEach(item => {
+    const toggle = () => {
+      const expanded = item.getAttribute('aria-expanded') === 'true';
+      items.forEach(other => { other.setAttribute('aria-expanded', 'false'); other.nextElementSibling.hidden = true; });
+      if (!expanded) { item.setAttribute('aria-expanded', 'true'); item.nextElementSibling.hidden = false; }
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); } });
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

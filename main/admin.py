@@ -6,10 +6,18 @@ from .models import (
     BoardingExperience, DietEntry, VaccineDocument, DietDocument, BoardingDocument,
     StarholdResult,
     PortfolioProfile,
+    Bakery,
 )
 
 admin.site.register(BlogPost)
 admin.site.register(Recipe)
+
+@admin.register(Bakery)
+class BakeryAdmin(admin.ModelAdmin):
+    list_display = ['name', 'tier', 'city', 'metropolitan_area', 'state', 'website', 'updated_at']
+    list_filter = ['tier', 'state', 'country']
+    search_fields = ['name', 'city', 'state', 'address']
+    readonly_fields = ['directory_source', 'created_at', 'updated_at']
 
 @admin.register(PortfolioProfile)
 class PortfolioProfileAdmin(admin.ModelAdmin):
