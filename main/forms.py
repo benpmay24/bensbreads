@@ -44,10 +44,17 @@ class InstructionForm(forms.ModelForm):
 class PortfolioProfileForm(forms.ModelForm):
     class Meta:
         model = PortfolioProfile
-        fields = ['display_name', 'title', 'intro', 'story', 'credentials', 'profile_picture']
+        fields = [
+            'display_name', 'title', 'intro', 'personal', 'education', 'experience',
+            'credentials', 'profile_picture', 'education_photo', 'experience_photo',
+        ]
         widgets = {
             'intro': forms.Textarea(attrs={'rows': 3}),
-            'story': forms.Textarea(attrs={'rows': 8}),
+            'personal': forms.Textarea(attrs={'rows': 7}),
+            'education': forms.Textarea(attrs={'rows': 6}),
+            'experience': forms.Textarea(attrs={'rows': 6}),
             'credentials': forms.Textarea(attrs={'rows': 6}),
             'profile_picture': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
+            'education_photo': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
+            'experience_photo': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
         }

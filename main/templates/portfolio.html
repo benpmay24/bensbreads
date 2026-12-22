@@ -8,12 +8,10 @@
   <div class="container py-5">
     <div class="row align-items-center g-5">
       <div class="col-lg-7">
-        <p class="portfolio-kicker">The person behind the loaf</p>
+        <p class="portfolio-kicker">{{ profile.title }}</p>
         <h1>{{ profile.display_name }}<span class="portfolio-period">.</span></h1>
-        <p class="portfolio-title">{{ profile.title }}</p>
-        <p class="portfolio-intro">{{ profile.intro }}</p>
         <div class="d-flex flex-wrap gap-3 mt-4">
-          <a href="{% url 'order_menu' %}" class="btn btn-dark btn-lg">See my work &amp; order</a>
+          <a href="{% url 'order_menu' %}" class="btn btn-dark btn-lg">My Work</a>
           {% if user.is_staff or user.is_superuser %}<a href="{% url 'edit_portfolio' %}" class="btn btn-outline-dark btn-lg">Edit portfolio</a>{% endif %}
         </div>
       </div>
@@ -30,25 +28,32 @@
 
 <section class="portfolio-body py-5">
   <div class="container">
-    <div class="row g-5">
-      <div class="col-lg-7">
-        <p class="portfolio-kicker">A little context</p>
+    <div class="portfolio-section-grid">
+      <article class="portfolio-section-card portfolio-section-card-wide">
+        <p class="portfolio-kicker">Personal</p>
         <h2>Built one loaf at a time.</h2>
-        <div class="portfolio-copy">{{ profile.story|linebreaks }}</div>
-      </div>
-      <div class="col-lg-5">
-        <div class="portfolio-credentials">
-          <p class="portfolio-kicker">What I bring to the table</p>
-          <h2>Credentials &amp; specialties</h2>
-          <ul>
-            {% for credential in credentials %}<li>{{ credential }}</li>{% endfor %}
-          </ul>
-        </div>
-      </div>
+        <div class="portfolio-copy">{{ profile.personal|linebreaks }}</div>
+      </article>
+      <article class="portfolio-section-card">
+        {% if profile.education_photo %}<img class="portfolio-section-photo" src="{{ profile.education_photo.url }}" alt="Education photo for {{ profile.display_name }}">{% endif %}
+        <p class="portfolio-kicker">Education</p>
+        <div class="portfolio-copy">{{ profile.education|linebreaks }}</div>
+      </article>
+      <article class="portfolio-section-card">
+        {% if profile.experience_photo %}<img class="portfolio-section-photo" src="{{ profile.experience_photo.url }}" alt="Experience photo for {{ profile.display_name }}">{% endif %}
+        <p class="portfolio-kicker">Experience</p>
+        <div class="portfolio-copy">{{ profile.experience|linebreaks }}</div>
+      </article>
+      <article class="portfolio-section-card portfolio-credentials">
+        <p class="portfolio-kicker">Credentials</p>
+        <ul>
+          {% for credential in credentials %}<li>{{ credential }}</li>{% endfor %}
+        </ul>
+      </article>
     </div>
     <div class="portfolio-order-band mt-5">
-      <div><p class="portfolio-kicker mb-2">Taste the portfolio</p><h2>Good bread should be experienced warm.</h2></div>
-      <a href="{% url 'order_menu' %}" class="btn btn-primary btn-lg">Visit the order page</a>
+      <p>Want to taste the work?</p>
+      <a href="{% url 'order_menu' %}" class="btn btn-dark">Visit the order page</a>
     </div>
   </div>
 </section>

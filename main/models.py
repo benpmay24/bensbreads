@@ -30,6 +30,10 @@ def portfolio_profile_pic_upload_path(instance, filename):
     ext = os.path.splitext(filename)[1].lower() or '.jpg'
     return os.path.join('portfolio', f'profile_{uuid.uuid4().hex}{ext}')
 
+def portfolio_section_photo_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower() or '.jpg'
+    return os.path.join('portfolio', f'section_{uuid.uuid4().hex}{ext}')
+
 # Referenced by migration 0017; keep even though the Review model is gone.
 def review_image_upload_path(instance, filename):
     # Get the file extension
@@ -80,15 +84,19 @@ class BlogPost(models.Model):
 
 class PortfolioProfile(models.Model):
     """The single public-facing founder portfolio profile."""
-    display_name = models.CharField(max_length=100, default="Ben")
-    title = models.CharField(max_length=160, default="Founder & Baker")
+    display_name = models.CharField(max_length=100, default="Ben May")
+    title = models.CharField(max_length=160, default="Portfolio")
     intro = models.TextField(default="Small-batch bread, made with patience and shared with joy.")
-    story = models.TextField(default="Ben's Breads began with a love of slow fermentation and the simple magic of a warm loaf.")
+    personal = models.TextField(default="Ben's Breads began with a love of slow fermentation and the simple magic of a warm loaf.")
+    education = models.TextField(default="Learning by doing, refining technique through every bake and every shared loaf.")
+    experience = models.TextField(default="Building a small-batch baking practice around care, consistency, and work worth sharing.")
     credentials = models.TextField(
         default="Small-batch artisan bread\nNaturally leavened doughs\nSeasonal bakes and custom orders",
-        help_text="Enter one credential or specialty per line.",
+        help_text="Enter one credential per line.",
     )
     profile_picture = models.ImageField(upload_to=portfolio_profile_pic_upload_path, blank=True, null=True)
+    education_photo = models.ImageField(upload_to=portfolio_section_photo_upload_path, blank=True, null=True)
+    experience_photo = models.ImageField(upload_to=portfolio_section_photo_upload_path, blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
