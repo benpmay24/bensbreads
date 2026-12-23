@@ -168,27 +168,28 @@ def directory_search(request):
         ssl_context = ssl.create_default_context(cafile=certifi.where())
         with urlopen(req, timeout=8, context=ssl_context) as response:
             data = json.loads(response.read().decode('utf-8'))
-    except (URLError, TimeoutError, ValueError, OSError) as exc:
+        if not isinstance(data, list):
+            raise ValueError('Directory returned an unexpected response format')
+        results = []
+        for place in data:
+            address = place.get('address', {})
+            extratags = place.get('extratags', {})
+            results.append({
+                'name': place.get('name') or place.get('display_name', '').split(',')[0],
+                'display_name': place.get('display_name', ''),
+                'address': ' '.join(filter(None, [address.get('house_number'), address.get('road')])),
+                'city': address.get('city') or address.get('town') or address.get('village') or address.get('municipality', ''),
+                'metropolitan_area': address.get('city') or address.get('town') or address.get('municipality', ''),
+                'state': address.get('state', ''),
+                'postal_code': address.get('postcode', ''),
+                'country': address.get('country', ''),
+                'website': extratags.get('website') or extratags.get('contact:website', ''),
+                'phone': extratags.get('phone') or extratags.get('contact:phone', ''),
+                'source': 'OpenStreetMap Nominatim',
+            })
+    except (URLError, TimeoutError, ValueError, OSError, TypeError, AttributeError) as exc:
         logger.warning('Best in Bread directory lookup failed: %s', exc)
         return JsonResponse({'error': 'Directory search is unavailable right now.'}, status=502)
-
-    results = []
-    for place in data:
-        address = place.get('address', {})
-        extratags = place.get('extratags', {})
-        results.append({
-            'name': place.get('name') or place.get('display_name', '').split(',')[0],
-            'display_name': place.get('display_name', ''),
-            'address': ' '.join(filter(None, [address.get('house_number'), address.get('road')])),
-            'city': address.get('city') or address.get('town') or address.get('village') or address.get('municipality', ''),
-            'metropolitan_area': address.get('city') or address.get('town') or address.get('municipality', ''),
-            'state': address.get('state', ''),
-            'postal_code': address.get('postcode', ''),
-            'country': address.get('country', ''),
-            'website': extratags.get('website') or extratags.get('contact:website', ''),
-            'phone': extratags.get('phone') or extratags.get('contact:phone', ''),
-            'source': 'OpenStreetMap Nominatim',
-        })
     return JsonResponse({'results': results})
 
 
