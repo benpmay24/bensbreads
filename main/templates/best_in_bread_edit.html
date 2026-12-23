@@ -20,7 +20,44 @@
   const status = document.getElementById('directory-status');
   const fields = ['name', 'address', 'city', 'metropolitan_area', 'state', 'postal_code', 'country', 'website', 'phone'];
   function fill(place) { fields.forEach(field => { const input = document.getElementById(`id_${field}`); if (input && place[field]) input.value = place[field]; }); document.getElementById('directory-source').value = place.source || ''; results.hidden = true; status.textContent = 'Place details filled in. Review them before saving.'; }
-  button.addEventListener('click', async () => { const value = query.value.trim(); if (!value) return; button.disabled = true; status.textContent = 'Searching the directory…'; try { const response = await fetch(`{% url 'directory_search' %}?q=${encodeURIComponent(value)}`, { headers: { 'Accept': 'application/json' } }); const contentType = response.headers.get('content-type') || ''; if (!contentType.includes('application/json')) throw new Error(response.redirected ? 'Your session has expired. Please sign in again.' : 'Directory search returned an unexpected response. You can enter the bakery details manually.'); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Search unavailable'); results.replaceChildren(); data.results.forEach(place => { const option = document.createElement('button'); option.type = 'button'; option.className = 'list-group-item list-group-item-action'; const name = document.createElement('strong'); name.textContent = place.name; const detail = document.createElement('small'); detail.textContent = place.display_name; option.append(name, document.createElement('br'), detail); option.addEventListener('click', () => fill(place)); results.appendChild(option); }); results.hidden = data.results.length === 0; status.textContent = data.results.length ? 'Choose the matching place:' : 'No matches found. Enter the details manually.'; } catch (error) { status.textContent = error.message; results.hidden = true; } finally { button.disabled = false; } });
+  function normalizePlaces(places) {
+    return places.map(place => {
+      const address = place.address || {};
+      const extra = place.extratags || {};
+      return {
+        name: place.name || (place.display_name || '').split(',')[0],
+        display_name: place.display_name || '',
+        address: [address.house_number, address.road].filter(Boolean).join(' '),
+        city: address.city || address.town || address.village || address.municipality || '',
+        metropolitan_area: address.city || address.town || address.municipality || '',
+        state: address.state || '',
+        postal_code: address.postcode || '',
+        country: address.country || '',
+        website: extra.website || extra['contact:website'] || '',
+        phone: extra.phone || extra['contact:phone'] || '',
+        source: 'OpenStreetMap Nominatim',
+      };
+    });
+  }
+  async function searchDirectory(value) {
+    const backendResponse = await fetch(`{% url 'directory_search' %}?q=${encodeURIComponent(value)}`, { headers: { 'Accept': 'application/json' } });
+    const backendType = backendResponse.headers.get('content-type') || '';
+    if (backendType.includes('application/json')) {
+      const backendData = await backendResponse.json();
+      if (backendResponse.ok && Array.isArray(backendData.results)) return backendData.results;
+    }
+    const params = new URLSearchParams({ q: value, format: 'jsonv2', addressdetails: '1', extratags: '1', limit: '5' });
+    const directResponse = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { headers: { 'Accept': 'application/json' } });
+    if (!directResponse.ok) throw new Error('Directory search is unavailable right now. You can enter the bakery details manually.');
+    return normalizePlaces(await directResponse.json());
+  }
+  function renderResults(places) {
+    results.replaceChildren();
+    places.forEach(place => { const option = document.createElement('button'); option.type = 'button'; option.className = 'list-group-item list-group-item-action'; const name = document.createElement('strong'); name.textContent = place.name; const detail = document.createElement('small'); detail.textContent = place.display_name; option.append(name, document.createElement('br'), detail); option.addEventListener('click', () => fill(place)); results.appendChild(option); });
+    results.hidden = places.length === 0;
+    status.textContent = places.length ? 'Choose the matching place:' : 'No matches found. Enter the details manually.';
+  }
+  button.addEventListener('click', async () => { const value = query.value.trim(); if (!value) return; button.disabled = true; status.textContent = 'Searching the directory…'; try { renderResults(await searchDirectory(value)); } catch (error) { status.textContent = error.message; results.hidden = true; } finally { button.disabled = false; } });
 })();
 </script>
 {% endblock %}
